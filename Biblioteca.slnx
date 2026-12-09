@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Biblioteca.Agent/Biblioteca.Agent.csproj" />
+  <Project Path="Biblioteca.Embeddings/Biblioteca.Embeddings.csproj" Id="425d7bd7-f81c-431e-9772-f5d92b662a63" />
+  <Project Path="Biblioteca/Biblioteca.csproj" />
+</Solution>
