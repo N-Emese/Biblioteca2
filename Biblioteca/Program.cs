@@ -39,7 +39,7 @@ builder.Services.AddMcpServer()
 builder.Services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(
     new OllamaApiClient(
         new Uri("http://localhost:11434"),
-        "embeddinggemma"));
+        DocumentIndex.EmbeddingModel));
 
 builder.Services.AddSingleton<DocumentIndex>();
 

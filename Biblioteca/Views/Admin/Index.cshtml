@@ -1,0 +1,443 @@
+﻿@{
+    ViewData["Title"] = "Index semantic";
+
+    var culture = System.Globalization.CultureInfo.GetCultureInfo("ro-RO");
+
+    var results = new[]
+    {
+        new { Config = "C1", Model = "embeddinggemma", Prefix = "Nu", R1 = 83.3, R3 = 90.0, R5 = 93.3, Color = "#285B43" },
+        new { Config = "C2", Model = "nomic-embed-text", Prefix = "Nu", R1 = 76.7, R3 = 90.0, R5 = 93.3, Color = "#659477" },
+        new { Config = "C3", Model = "nomic-embed-text", Prefix = "Da", R1 = 66.7, R3 = 86.7, R5 = 90.0, Color = "#8E9C56" }
+    };
+}
+
+<style>
+    .index-page {
+        max-width: 1200px;
+        margin: 0 auto;
+        color: #333;
+    }
+
+        .index-page h1 {
+            font-size: 34px;
+            font-weight: 600;
+            color: #254c36;
+            margin-bottom: 24px;
+        }
+
+        .index-page h2 {
+            font-size: 25px;
+            font-weight: 600;
+            color: #254c36;
+            margin-bottom: 22px;
+        }
+
+    .index-section {
+        padding: 28px 0;
+        border-top: 1px solid #b9cbbd;
+    }
+
+    /* Configurarea indexului */
+
+    .index-info {
+        background: #edf4ee;
+        border: 1px solid #b9cbbd;
+        padding: 24px;
+    }
+
+        .index-info dt {
+            font-size: 14px;
+            font-weight: 400;
+            color: #53665a;
+            margin-bottom: 8px;
+        }
+
+        .index-info dd {
+            font-size: 19px;
+            font-weight: 600;
+            color: #254c36;
+            margin-bottom: 0;
+            overflow-wrap: anywhere;
+        }
+
+    /* Tabel */
+
+    .index-page .table th,
+    .index-page .table td {
+        padding: 14px 16px;
+        vertical-align: middle;
+        border-color: #b9cbbd;
+    }
+
+    .index-page .table thead th {
+        background: #dce9df;
+        color: #254c36;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .index-page .table .chosen td {
+        background: #edf4ee;
+        color: #254c36;
+        font-weight: 600;
+    }
+
+    /* Grafice */
+
+    .chart-card {
+        background: #fff;
+        border: 1px solid #b9cbbd;
+        padding: 20px;
+        height: 100%;
+    }
+
+    .chart-title {
+        text-align: center;
+        font-size: 19px;
+        font-weight: 600;
+        color: #254c36;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #b9cbbd;
+        margin-bottom: 25px;
+    }
+
+    .chart-container {
+        display: flex;
+        padding-top: 20px;
+        padding-bottom: 30px;
+    }
+
+    .chart-axis {
+        position: relative;
+        width: 42px;
+        flex-shrink: 0;
+        height: 245px;
+        font-size: 12px;
+        color: #53665a;
+    }
+
+        .chart-axis span {
+            position: absolute;
+            right: 8px;
+            transform: translateY(50%);
+        }
+
+    .chart-plot {
+        position: relative;
+        height: 245px;
+        flex: 1;
+        display: flex;
+        justify-content: space-around;
+        align-items: flex-end;
+        gap: 12px;
+        padding: 0 8px;
+        border-bottom: 1px solid #82988a;
+    }
+
+    .chart-line {
+        position: absolute;
+        left: 0;
+        right: 0;
+        border-top: 1px solid #d4ddd6;
+        z-index: 0;
+    }
+
+    .chart-column {
+        position: relative;
+        width: 26%;
+        max-width: 65px;
+        z-index: 1;
+    }
+
+        .chart-column:hover {
+            opacity: .85;
+        }
+
+    .column-value {
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        margin-bottom: 7px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #254c36;
+        white-space: nowrap;
+    }
+
+    .column-label {
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        margin-top: 9px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    /* Legenda */
+
+    .chart-legend {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 14px 25px;
+        margin-top: 24px;
+        font-size: 14px;
+    }
+
+    .legend-color {
+        display: inline-block;
+        width: 13px;
+        height: 13px;
+        margin-right: 6px;
+        vertical-align: middle;
+    }
+
+    /* Concluzia */
+
+    .conclusion {
+        font-size: 15px;
+        line-height: 1.7;
+    }
+
+        .conclusion strong {
+            color: #254c36;
+        }
+</style>
+
+<div class="index-page py-4">
+
+    <h1>Index semantic</h1>
+
+    <!-- Configurarea indexului -->
+
+    <section class="index-section">
+
+        <h2>Configurarea indexului</h2>
+
+        <div class="index-info">
+
+            <dl class="row g-4 mb-0">
+
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <dt>Model activ</dt>
+                    <dd>@ViewBag.EmbeddingModel</dd>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <dt>Dimensiunea vectorilor</dt>
+                    <dd>@ViewBag.VectorDimension</dd>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <dt>Prefixe</dt>
+                    <dd>
+                        @((bool)ViewBag.UsePrefixes
+                            ? "Activate" : "Dezactivate")
+                    </dd>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <dt>Fragmente indexate</dt>
+                    <dd>
+                        @ViewBag.DocumentCount
+                        <small class="text-muted fw-normal">
+                            (@ViewBag.ChunkMode)
+                        </small>
+                    </dd>
+                </div>
+
+            </dl>
+
+        </div>
+
+    </section>
+
+    <!-- Rezultatele experimentului -->
+
+    <section class="index-section">
+
+        <h2>Rezultatele experimentului</h2>
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th>Configurație</th>
+                        <th>Model</th>
+                        <th>Prefixe</th>
+                        <th class="text-end">Recall@@1</th>
+                        <th class="text-end">Recall@@3</th>
+                        <th class="text-end">Recall@@5</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var r in results)
+                    {
+                        <tr class="@(r.Config == "C1" ? "chosen" : "")">
+
+                            <td>
+                                @r.Config
+
+                                @if (r.Config == "C1")
+                                {
+                                    <small class="fw-normal">
+                                        (referință)
+                                    </small>
+                                }
+                            </td>
+
+                            <td>@r.Model</td>
+                            <td>@r.Prefix</td>
+
+                            <td class="text-end">
+                                @r.R1.ToString("F1", culture)%
+                            </td>
+
+                            <td class="text-end">
+                                @r.R3.ToString("F1", culture)%
+                            </td>
+
+                            <td class="text-end">
+                                @r.R5.ToString("F1", culture)%
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- Grafice comparative -->
+
+    <section class="index-section">
+
+        <h2>Compararea rezultatelor</h2>
+
+        <div class="row g-3">
+
+            @foreach (var k in new[] { 1, 3, 5 })
+            {
+                <div class="col-12 col-md-4">
+
+                    <div class="chart-card">
+
+                        <div class="chart-title">
+                            @("Recall@" + k)
+                        </div>
+
+                        <div class="chart-container">
+
+                            <div class="chart-axis">
+
+                                @foreach (var tick in new[] { 0, 25, 50, 75, 100 })
+                                {
+                                    <span style="bottom:@(tick)%">
+                                        @tick%
+                                    </span>
+                                }
+
+                            </div>
+
+                            <div class="chart-plot">
+
+                                @foreach (var tick in new[] { 25, 50, 75, 100 })
+                                {
+                                    <div class="chart-line"
+                                         style="bottom:@(tick)%">
+                                    </div>
+                                }
+
+                                @foreach (var r in results)
+                                {
+                                    var value = k == 1
+                                        ? r.R1
+                                        : k == 3 ? r.R3 : r.R5;
+
+                                    var height = value.ToString(
+                                        System.Globalization.CultureInfo.InvariantCulture);
+
+                                    <div class="chart-column"
+                                         style="height:@(height)%; background-color:@r.Color;"
+                                         title="@r.Config - @value.ToString("F1", culture)%">
+
+                                        <span class="column-value">
+                                            @value.ToString("F1", culture)%
+                                        </span>
+
+                                        <span class="column-label">
+                                            @r.Config
+                                        </span>
+
+                                    </div>
+                                }
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+        <div class="chart-legend">
+
+            @foreach (var r in results)
+            {
+                <span>
+
+                    <span class="legend-color"
+                          style="background-color:@r.Color">
+                    </span>
+
+                    <strong>@r.Config</strong> – @r.Model
+
+                    (@(r.Prefix == "Da"
+                                            ? "cu prefixe" : "fără prefixe"))
+
+                </span>
+            }
+
+        </div>
+
+    </section>
+
+    <!-- Concluzia -->
+
+    <section class="index-section conclusion">
+
+        <h2>Concluzie</h2>
+
+        <p>
+            Configurația aleasă este
+            <strong>C1 – embeddinggemma, fără prefixe.</strong>
+        </p>
+
+        <p>
+            Configurația C1 a obținut cel mai bun Recall la
+            primul rezultat (83,3%). Configurațiile C1 și C2
+            au avut aceleași rezultate la Recall@@3 și Recall@@5.
+        </p>
+
+        <p class="mb-0">
+            Utilizarea prefixelor pentru modelul nomic-embed-text
+            nu a îmbunătățit rezultatele pe setul de date analizat.
+        </p>
+
+    </section>
+
+</div>
