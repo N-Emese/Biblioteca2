@@ -40,6 +40,11 @@ builder.Services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(
     new OllamaApiClient(
         new Uri("http://localhost:11434"),
         DocumentIndex.EmbeddingModel));
+// Î9 - A2: Client de chat Ollama
+builder.Services.AddKeyedSingleton<IChatClient>("ollama",
+    new OllamaApiClient(
+        new Uri("http://localhost:11434"),
+        "llama3.2"));
 
 builder.Services.AddSingleton<DocumentIndex>();
 

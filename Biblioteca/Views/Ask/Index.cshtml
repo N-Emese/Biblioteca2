@@ -1,0 +1,174 @@
+﻿@model AskViewModel
+
+@{
+    ViewData["Title"] = "Întreabă regulamentul";
+}
+
+<style>
+    .ask-page {
+        color: #333;
+        margin: 0 auto;
+    }
+
+    .ask-page h1 {
+        font-size: 34px;
+        font-weight: 600;
+        color: #254c36;
+        margin-bottom: 24px;
+    }
+
+    .ask-page h2 {
+        font-size: 25px;
+        font-weight: 600;
+        color: #254c36;
+        margin-bottom: 20px;
+    }
+
+    .ask-section {
+        border-top: 1px solid #b9cbbd;
+        padding: 28px 0;
+    }
+
+    .ask-button {
+        background: #285B43;
+        color: white;
+        border: 1px solid #285B43;
+        padding: 10px 24px;
+    }
+
+    .ask-button:hover {
+        background: #1d4432;
+        color: white;
+    }
+
+    .answer-box {
+        background: #edf4ee;
+        border: 1px solid #b9cbbd;
+        padding: 22px;
+        white-space: pre-wrap;
+        line-height: 1.7;
+    }
+
+    .ask-page .table th {
+        background: #dce9df;
+        color: #254c36;
+    }
+
+    .ask-page .table th,
+    .ask-page .table td {
+        padding: 14px;
+        border-color: #b9cbbd;
+        vertical-align: top;
+    }
+
+    .source-score {
+        font-weight: 600;
+        color: #285B43;
+        white-space: nowrap;
+    }
+</style>
+
+<div class="ask-page py-4">
+
+    <h1>Întreabă regulamentul</h1>
+
+    <section class="ask-section">
+
+        <form asp-controller="Ask"
+              asp-action="Index"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+
+                <label asp-for="Question"
+                       class="form-label fw-semibold">
+                </label>
+
+                <textarea asp-for="Question"
+                          class="form-control"
+                          rows="3"
+                          required
+                          placeholder="Introduceți o întrebare despre regulamentul bibliotecii...">
+                </textarea>
+
+            </div>
+
+            <button type="submit"
+                    class="btn ask-button">
+                Trimite întrebarea
+            </button>
+
+        </form>
+
+    </section>
+
+    @if (Model.Answer != null)
+    {
+        <section class="ask-section">
+
+            <h2>Răspuns</h2>
+
+            <div class="answer-box">@Model.Answer</div>
+
+            <p class="text-muted mt-3 mb-0">
+                Timp de răspuns:
+                <strong>@Model.Milliseconds ms</strong>
+            </p>
+
+        </section>
+
+        <section class="ask-section">
+
+            <h2>Surse</h2>
+
+            @if (Model.Sources.Count > 0)
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-bordered">
+
+                        <thead>
+                            <tr>
+                                <th>Nr.</th>
+                                <th>Secțiune</th>
+                                <th>Scor</th>
+                                <th>Fragment</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @for (int i = 0; i < Model.Sources.Count; i++)
+                            {
+                                var source = Model.Sources[i];
+
+                                <tr>
+                                    <td>[@(i + 1)]</td>
+
+                                    <td>@source.Title</td>
+
+                                    <td class="source-score">
+                                        @source.Score.ToString("F3")
+                                    </td>
+
+                                    <td>@source.Text</td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <p>Nu au fost găsite surse relevante.</p>
+            }
+
+        </section>
+    }
+
+</div>
