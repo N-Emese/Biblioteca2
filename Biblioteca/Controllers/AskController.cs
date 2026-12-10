@@ -8,6 +8,9 @@ public class AskController(
     [FromKeyedServices("ollama")] IChatClient chat)
     : Controller
 {
+    // Î9 - A3: Prag de scor
+    private const double MinScore = 0.45;
+
     [HttpGet]
     public IActionResult Index()
     {
@@ -30,6 +33,24 @@ public class AskController(
         // 1. Retrieval
         vm.Sources = await index.SearchAsync(
             vm.Question, 3, "regulament", ct);
+
+        // A3 - Filtrarea fragmentelor după scor
+        vm.Sources = vm.Sources
+            .Where(s => s.Score >= MinScore)
+            .ToList();
+
+        // Dacă nu există fragmente relevante,
+        // modelul nu mai este apelat.
+        if (vm.Sources.Count == 0)
+        {
+            vm.Answer =
+                "Regulamentul nu precizează. " +
+                "Întrebați personalul bibliotecii.";
+
+            vm.Milliseconds = sw.ElapsedMilliseconds;
+
+            return View(vm);
+        }
 
         // 2. Augmentation
         var fragmente = string.Join("\n\n",
